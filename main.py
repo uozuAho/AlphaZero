@@ -1,6 +1,7 @@
 import os
 
 import torch
+import typer
 from torch.optim import Adam
 import random
 import numpy as np
@@ -14,17 +15,24 @@ np.random.seed(0)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(device)
 
-GAME = 'TicTacToe'
-LOAD = False
-PARALLEL = True
 
-def main():
-    if GAME == 'TicTacToe':
+def main(
+        game='TicTacToe',
+        mode='train',
+):
+    if mode != 'train':
+        raise Exception('only train supported')
+    if game == 'TicTacToe':
         train_tictactoe(quick=True)
-    elif GAME == 'ConnectFour':
+    elif game == 'ConnectFour':
         train_connect_four()
+    else:
+        print(f'unknown game: {game}')
 
 def learn(args, game, model, optimizer):
+    LOAD = False
+    PARALLEL = True
+
     os.makedirs(f'Models/{game}', exist_ok=True)
     if LOAD:
         model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))
@@ -84,4 +92,4 @@ def train_connect_four():
 
 
 if __name__ == '__main__':
-    main()
+    typer.run(main)
