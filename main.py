@@ -15,19 +15,20 @@ np.random.seed(0)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(device)
 
+app = typer.Typer()
 
-def main(
-        game='TicTacToe',
-        mode='train',
-):
-    if mode != 'train':
-        raise Exception('only train supported')
+@app.command()
+def train(game='TicTacToe', quick: bool=True):
     if game == 'TicTacToe':
-        train_tictactoe(quick=True)
+        train_tictactoe(quick=quick)
     elif game == 'ConnectFour':
         train_connect_four()
     else:
         print(f'unknown game: {game}')
+
+@app.command()
+def eval():
+    pass
 
 def learn(args, game, model, optimizer):
     LOAD = False
@@ -92,4 +93,4 @@ def train_connect_four():
 
 
 if __name__ == '__main__':
-    typer.run(main)
+    app()

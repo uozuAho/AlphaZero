@@ -4,9 +4,9 @@ Currently works out of the box for both ConnectFour and TicTacToe.
 
 Use [main.py](https://github.com/foersterrobert/AlphaZero/blob/master/main.py) for training your own models.
 
-```python
-uv sync
-python main.py
+```sh
+make init
+make train
 ```
 
 Alternatively you can also use the pretrained models in the [Models](https://github.com/foersterrobert/AlphaZero/tree/master/Models) folder and test them in [test.ipynb](https://github.com/foersterrobert/AlphaZero/blob/master/test.ipynb)
