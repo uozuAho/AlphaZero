@@ -5,7 +5,7 @@ Currently works out of the box for both ConnectFour and TicTacToe.
 Use [main.py](https://github.com/foersterrobert/AlphaZero/blob/master/main.py) for training your own models.
 
 ```python
-pip install -r requirements.txt
+uv sync
 python main.py
 ```
 
