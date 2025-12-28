@@ -1,3 +1,5 @@
+import os
+
 import torch
 from torch.optim import Adam
 import random
@@ -16,45 +18,14 @@ GAME = 'TicTacToe'
 LOAD = False
 PARALLEL = True
 
-if __name__ == '__main__':
-    if GAME == 'ConnectFour':
-        args = {
-            'num_iterations': 48,             # number of highest level iterations
-            'num_selfPlay_iterations': 500,   # number of self-play games to play within each iteration
-            'num_parallel_games': 100,        # number of games to play in parallel
-            'num_mcts_searches': 600,         # number of mcts simulations when selecting a move within self-play
-            'num_epochs': 4,                  # number of epochs for training on self-play data for each iteration
-            'batch_size': 128,                # batch size for training
-            'temperature': 1.25,                 # temperature for the softmax selection of moves
-            'C': 2,                      # the value of the constant policy
-            'augment': False,                 # whether to augment the training data with flipped states
-            'dirichlet_alpha': 0.3,           # the value of the dirichlet noise
-            'dirichlet_epsilon': 0.25,        # the value of the dirichlet noise
-        }
+def main():
+    if GAME == 'TicTacToe':
+        train_tictactoe(quick=True)
+    elif GAME == 'ConnectFour':
+        train_connect_four()
 
-        game = ConnectFour()
-        model = ResNet(game, 9, 128, device)
-        optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
-
-    elif GAME == 'TicTacToe':
-            args = {
-                'num_iterations': 8,              # number of highest level iterations
-                'num_selfPlay_iterations': 500,   # number of self-play games to play within each iteration
-                'num_parallel_games': 100,        # number of games to play in parallel
-                'num_mcts_searches': 60,          # number of mcts simulations when selecting a move within self-play
-                'num_epochs': 4,                  # number of epochs for training on self-play data for each iteration
-                'batch_size': 64,                 # batch size for training
-                'temperature': 1.25,                 # temperature for the softmax selection of moves
-                'C': 2,                      # the value of the constant policy
-                'augment': False,                 # whether to augment the training data with flipped states
-                'dirichlet_alpha': 0.3,           # the value of the dirichlet noise
-                'dirichlet_epsilon': 0.125,       # the value of the dirichlet noise
-            }
-
-            game = TicTacToe()
-            model = ResNet(game, 4, 128, device)
-            optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
-
+def learn(args, game, model, optimizer):
+    os.makedirs(f'Models/{game}', exist_ok=True)
     if LOAD:
         model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))
         optimizer.load_state_dict(torch.load(f'Models/{game}/optimizer.pt', map_location=device))
@@ -66,3 +37,51 @@ if __name__ == '__main__':
 
     alphaZero = AlphaZero(model, optimizer, game, args)
     alphaZero.learn()
+
+def train_tictactoe(quick=False):
+    args = {
+        'num_iterations': 1 if quick else 8,              # number of highest level iterations
+        'num_selfPlay_iterations': 49 if quick else 500,   # number of self-play games to play within each iteration
+        'num_parallel_games': 10 if quick else 100,        # number of games to play in parallel
+        'num_mcts_searches': 10 if quick else 60,          # number of mcts simulations when selecting a move within self-play
+        'num_epochs': 1 if quick else 4,                  # number of epochs for training on self-play data for each iteration
+        'batch_size': 64,                 # batch size for training
+        'temperature': 1.25,                 # temperature for the softmax selection of moves
+        'C': 2,                      # the value of the constant policy
+        'augment': False,                 # whether to augment the training data with flipped states
+        'dirichlet_alpha': 0.3,           # the value of the dirichlet noise
+        'dirichlet_epsilon': 0.125,       # the value of the dirichlet noise
+    }
+
+    game = TicTacToe()
+    model = ResNet(game, 4, 128, device)
+    optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
+
+    learn(args, game, model, optimizer)
+
+def train_connect_four():
+    args = {
+        'num_iterations': 48,             # number of highest level iterations
+        'num_selfPlay_iterations': 500,   # number of self-play games to play within each iteration
+        'num_parallel_games': 100,        # number of games to play in parallel
+        'num_mcts_searches': 600,         # number of mcts simulations when selecting a move within self-play
+        'num_epochs': 4,                  # number of epochs for training on self-play data for each iteration
+        'batch_size': 128,                # batch size for training
+        'temperature': 1.25,                 # temperature for the softmax selection of moves
+        'C': 2,                      # the value of the constant policy
+        'augment': False,                 # whether to augment the training data with flipped states
+        'dirichlet_alpha': 0.3,           # the value of the dirichlet noise
+        'dirichlet_epsilon': 0.25,        # the value of the dirichlet noise
+    }
+
+    game = ConnectFour()
+    model = ResNet(game, 9, 128, device)
+    optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
+
+    learn(args, game, model, optimizer)
+
+
+
+
+if __name__ == '__main__':
+    main()
