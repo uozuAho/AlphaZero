@@ -7,6 +7,7 @@ import random
 import numpy as np
 from games import ConnectFour, TicTacToe
 from models import ResNet
+from utils import KaggleAgent, evaluateKaggle
 
 torch.manual_seed(0)
 random.seed(0)
@@ -28,7 +29,23 @@ def train(game='TicTacToe', quick: bool=True):
 
 @app.command()
 def eval():
-    pass
+    game = TicTacToe()
+    model = ResNet(game, 4, 128, device)
+    model.load_state_dict(torch.load(f'Models/{game}Bak/model_1.pt', map_location=device))
+    model.eval()
+    player = KaggleAgent(model, game, args={
+        'search': True,
+        'augment': False,
+        'temperature': 1,
+        'num_simulation_games': 100,
+        'c_puct': 1,
+        'dirichlet_alpha': 0.3,
+        'dirichlet_epsilon': 0.0,
+    })
+
+    evaluateKaggle("tictactoe", ["reaction", player.run], num_iterations=100)
+    print("\n")
+    evaluateKaggle("tictactoe", [player.run, "reaction"], num_iterations=100)
 
 def learn(args, game, model, optimizer):
     LOAD = False
@@ -88,8 +105,6 @@ def train_connect_four():
     optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
 
     learn(args, game, model, optimizer)
-
-
 
 
 if __name__ == '__main__':
