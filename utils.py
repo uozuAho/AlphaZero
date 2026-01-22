@@ -80,7 +80,9 @@ class TttStateAgent:
         self.mcts = MCTS(model, TicTacToe(), args)
 
     def get_action(self, game: TttGameState):
-        policy = self.mcts.search(game.raw_state)
+        state = game.raw_state if game.current_player == 1 else TicTacToe().change_perspective(game.raw_state, -1)
+
+        policy = self.mcts.search(state)
 
         valid_moves = game.legal_action_mask()
         policy *= valid_moves

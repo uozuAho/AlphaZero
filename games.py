@@ -148,6 +148,7 @@ class TttGameState:
     """Wrapper for this dude's game since it makes no sense"""
     def __init__(self, state: np.ndarray):
         self.raw_state = state
+        self.current_player = self._calc_current_player()
 
     @staticmethod
     def new_game():
@@ -165,20 +166,18 @@ class TttGameState:
         return s[:3] + sep + s[3:6] + sep + s[6:]
 
     def move(self, action):
+        assert self.current_player == self._calc_current_player()
         board = self.raw_state.reshape(9)
         assert not self.is_over()
         assert board[action] == 0
         count1 = np.count_nonzero(self.raw_state == 1)
         count2 = np.count_nonzero(self.raw_state == -1)
-        # it's always player one's turn, so:
-        assert count2 - count1 == 0 or count2 - count1 == 1
-        current_player = 1  # player is always 1
-        self.raw_state = _ttt.get_next_state(self.raw_state, action, current_player)
-        if not self.is_over():
-            # this ensures the current player is always 1:
-            self.raw_state = _ttt.change_perspective(self.raw_state, player=-1)
+        assert abs(count1 - count2) <= 1
+        assert  count2 - count1 <= 0  # should never be more Os that Xs
+        self.raw_state = _ttt.get_next_state(self.raw_state, action, self.current_player)
+        self.current_player *= -1
 
-    def current_player(self):
+    def _calc_current_player(self):
         count1 = np.count_nonzero(self.raw_state == 1)
         count2 = np.count_nonzero(self.raw_state == -1)
         if count1 > count2:
