@@ -7,7 +7,7 @@ import random
 import numpy as np
 from games import ConnectFour, TicTacToe
 from models import ResNet
-from utils import KaggleAgent, evaluateKaggle
+from utils import KaggleAgent, evaluateKaggle, TttStateAgent, RandomAgent, play_games
 
 torch.manual_seed(0)
 random.seed(0)
@@ -48,15 +48,15 @@ def eval():
     evaluateKaggle("tictactoe", [player.run, "reaction"], num_iterations=100)
 
 def learn(args, game, model, optimizer):
-    LOAD = False
-    PARALLEL = True
+    load = False
+    parallel = True
 
     os.makedirs(f'Models/{game}', exist_ok=True)
-    if LOAD:
+    if load:
         model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))
         optimizer.load_state_dict(torch.load(f'Models/{game}/optimizer.pt', map_location=device))
 
-    if PARALLEL:
+    if parallel:
         from alphaZeroParallel import AlphaZeroParallel as AlphaZero
     else:
         from alphaZero import AlphaZero
@@ -65,7 +65,7 @@ def learn(args, game, model, optimizer):
     alphaZero.learn()
 
 def train_tictactoe(quick=False):
-    args = {
+    train_args = {
         'num_iterations': 1 if quick else 8,              # number of highest level iterations
         'num_selfPlay_iterations': 49 if quick else 500,   # number of self-play games to play within each iteration
         'num_parallel_games': 10 if quick else 100,        # number of games to play in parallel
@@ -82,8 +82,13 @@ def train_tictactoe(quick=False):
     game = TicTacToe()
     model = ResNet(game, 4, 128, device)
     optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
+    az_agent = TttStateAgent(model, {"num_mcts_searches": 10})
+    rng = RandomAgent()
 
-    learn(args, game, model, optimizer)
+    for _ in range(10):
+        learn(train_args, game, model, optimizer)
+        w, l, d = play_games(az_agent, rng, 100)
+        print("as X, WLD: ", w, l, d)
 
 def train_connect_four():
     args = {
