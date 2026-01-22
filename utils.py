@@ -64,10 +64,9 @@ class RandomAgent:
 
 class TttStateAgent:
     """Kaggle is weird. This agent deals with TttGameStates"""
-    def __init__(self, model, args=None):
+    def __init__(self, model, user_args=None):
         self.model = model
-        if args is None:
-            args = {
+        args  = {
                 'search': True,
                 'augment': False,
                 'temperature': 1,
@@ -76,6 +75,8 @@ class TttStateAgent:
                 'dirichlet_alpha': 0.3,
                 'dirichlet_epsilon': 0.0,
             }
+        if user_args:
+            args.update(user_args)
         self.args = args
         self.mcts = MCTS(model, TicTacToe(), args)
 
