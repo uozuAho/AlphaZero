@@ -6,3 +6,6 @@ train:
 
 eval:
 	uv run main.py eval
+
+test:
+	uv run pytest

@@ -1,3 +1,6 @@
+import random
+
+from games import TttGameState, TicTacToe
 from mcts import MCTS
 import numpy as np
 from kaggle_environments import make, evaluate
@@ -52,3 +55,44 @@ def evaluateKaggle(gameName, players, num_iterations=1):
 Player 1 | Wins: {np.sum(results == 1)} | Draws: {np.sum(results == 0)} | Losses: {np.sum(results == -1)}
 Player 2 | Wins: {np.sum(results == -1)} | Draws: {np.sum(results == 0)} | Losses: {np.sum(results == 1)}
     """)
+
+
+class RandomAgent:
+    def get_action(self, game: TttGameState):
+        return random.choice(list(game.legal_actions()))
+
+
+class TttStateAgent:
+    """Kaggle is weird. This agent deals with TttGameStates"""
+    def __init__(self, model, args=None):
+        self.model = model
+        if args is None:
+            args = {
+                'search': True,
+                'augment': False,
+                'temperature': 1,
+                'num_mcts_searches': 10,
+                'C': 1,
+                'dirichlet_alpha': 0.3,
+                'dirichlet_epsilon': 0.0,
+            }
+        self.args = args
+        self.mcts = MCTS(model, TicTacToe(), args)
+
+    def get_action(self, game: TttGameState):
+        policy = self.mcts.search(game.raw_state)
+
+        valid_moves = game.legal_action_mask()
+        policy *= valid_moves
+        policy /= np.sum(policy)
+
+        if self.args['temperature'] == 0:
+            action = int(np.argmax(policy))
+        elif self.args['temperature'] == float('inf'):
+            action = np.random.choice([r for r in range(9) if policy[r] > 0])
+        else:
+            policy = policy ** (1 / self.args['temperature'])
+            policy /= np.sum(policy)
+            action = np.random.choice(9, p=policy)
+
+        return action

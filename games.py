@@ -141,3 +141,78 @@ class TicTacToe:
             encoded_state = np.swapaxes(encoded_state, 0, 1)
         
         return encoded_state
+
+_ttt = TicTacToe()  # dunno why this is a class
+
+class TttGameState:
+    """Wrapper for this dude's game since it makes no sense"""
+    def __init__(self, state: np.ndarray):
+        self.raw_state = state
+
+    @staticmethod
+    def new_game():
+        return TttGameState(TicTacToe().get_initial_state())
+
+    def __str__(self):
+        b = self.raw_state.reshape(9)
+        return ''.join('x' if x == 1 else 'o' if x == -1 else '.' for x in b)
+
+    def tostr(self, sep=''):
+        b = self.raw_state.reshape(9)
+        s = ''.join('x' if x == 1 else 'o' if x == -1 else '.' for x in b)
+        if not sep:
+            return s
+        return s[:3] + sep + s[3:6] + sep + s[6:]
+
+    def move(self, action):
+        board = self.raw_state.reshape(9)
+        assert not self.is_over()
+        assert board[action] == 0
+        count1 = np.count_nonzero(self.raw_state == 1)
+        count2 = np.count_nonzero(self.raw_state == -1)
+        # it's always player one's turn, so:
+        assert count2 - count1 == 0 or count2 - count1 == 1
+        current_player = 1  # player is always 1
+        self.raw_state = _ttt.get_next_state(self.raw_state, action, current_player)
+        if not self.is_over():
+            # this ensures the current player is always 1:
+            self.raw_state = _ttt.change_perspective(self.raw_state, player=-1)
+
+    def current_player(self):
+        count1 = np.count_nonzero(self.raw_state == 1)
+        count2 = np.count_nonzero(self.raw_state == -1)
+        if count1 > count2:
+            return -1
+        return 1
+
+    def is_over(self):
+        w = self.winner()
+        if w:
+            return True
+        else:
+            return np.count_nonzero(self.raw_state == 0) == 0
+
+    def winner(self):
+        winning_combinations = [
+            (0, 1, 2),
+            (3, 4, 5),
+            (6, 7, 8),
+            (0, 3, 6),
+            (1, 4, 7),
+            (2, 5, 8),
+            (0, 4, 8),
+            (2, 4, 6),
+        ]
+        board = self.raw_state.reshape(9)
+        for a, b, c in winning_combinations:
+            if board[a] != 0 and board[a] == board[b] == board[c]:
+                return board[a]
+        return None
+
+    def legal_actions(self):
+        for i,b in enumerate(_ttt.get_valid_moves(self.raw_state)):
+            if b:
+                yield i
+
+    def legal_action_mask(self):
+        return _ttt.get_valid_moves(self.raw_state)
