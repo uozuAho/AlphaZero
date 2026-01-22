@@ -30,22 +30,20 @@ def train(game='TicTacToe', quick: bool=True):
 @app.command()
 def eval():
     game = TicTacToe()
-    model = ResNet(game, 4, 128, device)
-    model.load_state_dict(torch.load(f'Models/{game}Bak/model_1.pt', map_location=device))
+    model = ResNet(game, 4, 64, device)
+    model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))
     model.eval()
-    player = KaggleAgent(model, game, args={
-        'search': True,
-        'augment': False,
-        'temperature': 1,
-        'num_simulation_games': 100,
-        'c_puct': 1,
-        'dirichlet_alpha': 0.3,
-        'dirichlet_epsilon': 0.0,
+    az_agent = TttStateAgent(model, {
+        "num_mcts_searches": 10,
     })
+    rng = RandomAgent()
 
-    evaluateKaggle("tictactoe", ["reaction", player.run], num_iterations=100)
-    print("\n")
-    evaluateKaggle("tictactoe", [player.run, "reaction"], num_iterations=100)
+    w, l, d = play_games(az_agent, rng, 100)
+    print("as X vs rng, WLD: ", w, l, d)
+    l, w, d = play_games(rng, az_agent, 100)
+    print("as O vs rng, WLD: ", w, l, d)
+    w, l, d = play_games(az_agent, az_agent, 100)
+    print("as X vs self, WLD: ", w, l, d)
 
 def learn(args, game, model, optimizer):
     load = False
