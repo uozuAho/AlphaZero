@@ -131,7 +131,6 @@ def play_games(p1, p2, n):
             win += 1
         elif w == -1:
             loss += 1
-            raise Exception(g.tostr('|') + ' ' + ','.join(str(x) for x in moves))
         else:
             draw += 1
     return win, loss, draw

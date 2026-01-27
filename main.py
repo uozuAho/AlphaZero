@@ -5,6 +5,8 @@ import typer
 from torch.optim import Adam
 import random
 import numpy as np
+
+import perfect_agent
 from games import ConnectFour, TicTacToe
 from models import ResNet
 from utils import KaggleAgent, evaluateKaggle, TttStateAgent, RandomAgent, play_games
@@ -83,11 +85,18 @@ def train_tictactoe(quick=False):
     optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
     az_agent = TttStateAgent(model, {"num_mcts_searches": 10})
     rng = RandomAgent()
+    pf = perfect_agent.PerfectAgent()
 
     for _ in range(10):
         learn(train_args, game, model, optimizer)
-        w, l, d = play_games(az_agent, rng, 100)
+        w, l, d = play_games(az_agent, rng, 50)
         print("as X vs rng, WLD: ", w, l, d)
+        w, l, d = play_games(rng, az_agent, 50)
+        print("as O vs rng, WLD: ", l, w, d)
+        w, l, d = play_games(az_agent, pf, 50)
+        print("as X vs perfect, WLD: ", w, l, d)
+        w, l, d = play_games(pf, az_agent, 50)
+        print("as O vs perfect, WLD: ", l, w, d)
 
 def train_connect_four():
     args = {
