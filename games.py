@@ -154,9 +154,23 @@ class TttGameState:
     def new_game():
         return TttGameState(TicTacToe().get_initial_state())
 
+    @staticmethod
+    def from_str(s: str):
+        arr = [1 if c == 'x' else -1 if c == 'o' else 0
+               for c in s.lower().replace('|', '')]
+        assert len(arr) == 9
+        return TttGameState(np.array(arr).reshape((3,3)))
+
+
     def __str__(self):
         b = self.raw_state.reshape(9)
         return ''.join('x' if x == 1 else 'o' if x == -1 else '.' for x in b)
+
+    def cell(self, c: int):
+        return self.raw_state.reshape(9)[c]
+
+    def copy(self):
+        return TttGameState(self.raw_state.copy())
 
     def tostr(self, sep=''):
         b = self.raw_state.reshape(9)

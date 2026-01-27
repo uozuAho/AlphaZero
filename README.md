@@ -16,6 +16,12 @@ Alternatively you can also use the pretrained models in the [Models](https://git
 ![connectfour](https://raw.githubusercontent.com/foersterrobert/AlphaZero/master/assets/connectfour.gif)
 
 
+# todo
+- fix perfect bot
+- compare az vs perfect ttt during training
+- why my az not as good as this one?
+
+
 # how alphazero works
 From chatgpt + code investigation
 

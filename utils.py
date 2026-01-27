@@ -106,8 +106,10 @@ def play_game(p1, p2, wait=False):
     aidx = 0
 
     g = TttGameState.new_game()
+    moves = []
     while not g.is_over():
         a = agents[aidx].get_action(g)
+        moves.append(a)
         g.move(a)
         aidx = 1 - aidx
         if wait:
@@ -115,7 +117,7 @@ def play_game(p1, p2, wait=False):
             print()
             asdf = input("press a key")
 
-    return g, g.winner()
+    return g, g.winner(), moves
 
 
 def play_games(p1, p2, n):
@@ -124,11 +126,12 @@ def play_games(p1, p2, n):
     loss = 0
     draw = 0
     for _ in range(n):
-        _, w = play_game(p1, p2)
+        g, w, moves = play_game(p1, p2)
         if w == 1:
             win += 1
         elif w == -1:
             loss += 1
+            raise Exception(g.tostr('|') + ' ' + ','.join(str(x) for x in moves))
         else:
             draw += 1
     return win, loss, draw
