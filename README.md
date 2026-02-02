@@ -17,13 +17,7 @@ Alternatively you can also use the pretrained models in the [Models](https://git
 
 
 # todo
-- prin stats during training
-    - how many games played
-    - size of replay mem
-    - epoch is all of replay mem?
-    - maybe training loss. compare to my training stats for above first
-- why my az not as good as this one?
-
+- play c4 with trained model
 
 # how alphazero works
 From chatgpt + code investigation

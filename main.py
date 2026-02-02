@@ -67,8 +67,8 @@ def learn(args, game, model, optimizer):
 def train_tictactoe(quick=False):
     train_args = {
         'num_iterations': 1 if quick else 2,              # number of highest level iterations
-        'num_selfPlay_iterations': 49 if quick else 200,   # number of self-play games to play within each iteration
-        'num_parallel_games': 10 if quick else 20,        # number of games to play in parallel
+        'num_selfPlay_iterations': 50 if quick else 200,   # number of self-play games to play within each iteration
+        'num_parallel_games': 50 if quick else 200,        # number of games to play in parallel
         'num_mcts_searches': 10 if quick else 60,          # number of mcts simulations when selecting a move within self-play
         'num_epochs': 1 if quick else 4,                  # number of epochs for training on self-play data for each iteration
         'batch_size': 64,                 # batch size for training
