@@ -30,7 +30,15 @@ def train(game='TicTacToe', quick: bool=False):
         print(f'unknown game: {game}')
 
 @app.command()
-def eval():
+def eval(game='TicTacToe'):
+    if game == 'TicTacToe':
+        eval_ttt()
+    elif game == 'ConnectFour':
+        print("todo")
+    else:
+        print(f'unknown game: {game}')
+
+def eval_ttt():
     game = TicTacToe()
     model = ResNet(game, 4, 64, device)
     model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))

@@ -7,8 +7,11 @@ train:
 train-long:
 	uv run main.py train --game TicTacToe
 
-eval:
-	uv run main.py eval
+evalt:
+	uv run main.py eval --game TicTacToe
+
+evalc:
+	uv run main.py eval --game ConnectFour
 
 test:
 	uv run pytest
