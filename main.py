@@ -55,6 +55,20 @@ def eval_ttt():
     w, l, d = play_games(az_agent, az_agent, 100)
     print("as X vs self, WLD: ", w, l, d)
 
+def eval_c4():
+    game = ConnectFour()
+    model = ResNet(game, 4, 64, device)
+    model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))
+    model.eval()
+    # az_agent = TttStateAgent(model, {
+    #     "num_mcts_searches": 10,
+    # })
+    # rng = RandomAgent()
+    #
+    # w, l, d = play_games(az_agent, rng, 100)
+    # print("as X vs rng, WLD: ", w, l, d)
+
+
 def learn(args, game, model, optimizer):
     load = False
     parallel = True

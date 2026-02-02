@@ -229,3 +229,56 @@ class TttGameState:
 
     def legal_action_mask(self):
         return _ttt.get_valid_moves(self.raw_state)
+
+_c4 = ConnectFour()
+c4ncells = _c4.row_count * _c4.column_count
+
+class C4GameState:
+    """Wrapper for this dude's game since it makes no sense"""
+    def __init__(self, state: np.ndarray):
+        self.raw_state = state
+        self.current_player = self._calc_current_player()
+
+    @staticmethod
+    def new_game():
+        return C4GameState(_c4.get_initial_state())
+
+    @staticmethod
+    def from_str(s: str):
+        arr = [1 if c == 'x' else -1 if c == 'o' else 0
+               for c in s.lower().replace('|', '')]
+        assert len(arr) == _c4.row_count * _c4.column_count
+        return C4GameState(np.array(arr).reshape((_c4.row_count,_c4.column_count)))
+
+    def cell(self, c: int):
+        return self.raw_state.reshape(c4ncells)[c]
+
+    def copy(self):
+        return C4GameState(self.raw_state.copy())
+
+    def move(self, action):
+        assert self.current_player == self._calc_current_player()
+        board = self.raw_state.reshape(c4ncells)
+        assert not self.is_over()
+        assert board[action] == 0
+        count1 = np.count_nonzero(self.raw_state == 1)
+        count2 = np.count_nonzero(self.raw_state == -1)
+        assert abs(count1 - count2) <= 1
+        assert  count2 - count1 <= 0  # should never be more Os that Xs
+        self.raw_state = _c4.get_next_state(self.raw_state, action, self.current_player)
+        self.current_player *= -1
+
+    def _calc_current_player(self):
+        count1 = np.count_nonzero(self.raw_state == 1)
+        count2 = np.count_nonzero(self.raw_state == -1)
+        if count1 > count2:
+            return -1
+        return 1
+
+    def legal_actions(self):
+        for i,b in enumerate(_c4.get_valid_moves(self.raw_state)):
+            if b:
+                yield i
+
+    def legal_action_mask(self):
+        return _c4.get_valid_moves(self.raw_state)

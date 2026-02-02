@@ -1,6 +1,6 @@
 import random
 
-from games import TttGameState, TicTacToe
+from games import TttGameState, TicTacToe, ConnectFour, C4GameState
 from mcts import MCTS
 import numpy as np
 from kaggle_environments import make, evaluate
@@ -97,6 +97,45 @@ class TttStateAgent:
             policy = policy ** (1 / self.args['temperature'])
             policy /= np.sum(policy)
             action = np.random.choice(9, p=policy)
+
+        return action
+
+class C4StateAgent:
+    """Kaggle is weird. This agent deals with TttGameStates"""
+    def __init__(self, model, user_args=None):
+        self.model = model
+        self.c4 = ConnectFour()
+        args  = {
+                'search': True,
+                'augment': False,
+                'temperature': 1,
+                'num_mcts_searches': 10,
+                'C': 1,
+                'dirichlet_alpha': 0.3,
+                'dirichlet_epsilon': 0.0,
+            }
+        if user_args:
+            args.update(user_args)
+        self.args = args
+        self.mcts = MCTS(model, self.c4, args)
+
+    def get_action(self, game: C4GameState):
+        state = game.raw_state if game.current_player == 1 else self.c4.change_perspective(game.raw_state, -1)
+
+        policy = self.mcts.search(state)
+
+        valid_moves = game.legal_action_mask()
+        policy *= valid_moves
+        policy /= np.sum(policy)
+
+        if self.args['temperature'] == 0:
+            action = int(np.argmax(policy))
+        elif self.args['temperature'] == float('inf'):
+            action = np.random.choice([r for r in range(self.c4.action_size) if policy[r] > 0])
+        else:
+            policy = policy ** (1 / self.args['temperature'])
+            policy /= np.sum(policy)
+            action = np.random.choice(self.c4.action_size, p=policy)
 
         return action
 
