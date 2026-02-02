@@ -9,7 +9,7 @@ import numpy as np
 import perfect_agent
 from games import ConnectFour, TicTacToe
 from models import ResNet
-from utils import KaggleAgent, evaluateKaggle, TttStateAgent, RandomAgent, play_games
+from utils import KaggleAgent, evaluateKaggle, TttStateAgent, RandomAgent, play_games, C4StateAgent
 
 torch.manual_seed(0)
 random.seed(0)
@@ -34,7 +34,7 @@ def eval(game='TicTacToe'):
     if game == 'TicTacToe':
         eval_ttt()
     elif game == 'ConnectFour':
-        print("todo")
+        eval_c4()
     else:
         print(f'unknown game: {game}')
 
@@ -57,16 +57,15 @@ def eval_ttt():
 
 def eval_c4():
     game = ConnectFour()
-    model = ResNet(game, 4, 64, device)
+    model = ResNet(game, 9, 128, device)
     model.load_state_dict(torch.load(f'Models/{game}/model.pt', map_location=device))
     model.eval()
-    # az_agent = TttStateAgent(model, {
-    #     "num_mcts_searches": 10,
-    # })
-    # rng = RandomAgent()
-    #
-    # w, l, d = play_games(az_agent, rng, 100)
-    # print("as X vs rng, WLD: ", w, l, d)
+    az_agent = C4StateAgent(model, {
+        "num_mcts_searches": 10,
+    })
+    rng = RandomAgent()
+    w, l, d = play_games(az_agent, rng, 40, game="c4")
+    print("az X vs rng, WLD: ", w, l, d)
 
 
 def learn(args, game, model, optimizer):

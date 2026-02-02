@@ -238,6 +238,8 @@ class C4GameState:
     def __init__(self, state: np.ndarray):
         self.raw_state = state
         self.current_player = self._calc_current_player()
+        self.done = False
+        self._winner = None
 
     @staticmethod
     def new_game():
@@ -250,11 +252,17 @@ class C4GameState:
         assert len(arr) == _c4.row_count * _c4.column_count
         return C4GameState(np.array(arr).reshape((_c4.row_count,_c4.column_count)))
 
+    def winner(self):
+        return self._winner
+
     def cell(self, c: int):
         return self.raw_state.reshape(c4ncells)[c]
 
     def copy(self):
-        return C4GameState(self.raw_state.copy())
+        s = C4GameState(self.raw_state.copy())
+        s.done = self.done
+        s._winner = self._winner
+        return s
 
     def move(self, action):
         assert self.current_player == self._calc_current_player()
@@ -264,9 +272,17 @@ class C4GameState:
         count1 = np.count_nonzero(self.raw_state == 1)
         count2 = np.count_nonzero(self.raw_state == -1)
         assert abs(count1 - count2) <= 1
-        assert  count2 - count1 <= 0  # should never be more Os that Xs
+        assert count2 - count1 <= 0  # should never be more Os that Xs
         self.raw_state = _c4.get_next_state(self.raw_state, action, self.current_player)
+        if _c4.check_win(self.raw_state, action):
+            self.done = True
+            self._winner = self.current_player
+        if not any (_c4.get_valid_moves(self.raw_state)):
+            self.done = True
         self.current_player *= -1
+
+    def is_over(self):
+        return self.done
 
     def _calc_current_player(self):
         count1 = np.count_nonzero(self.raw_state == 1)

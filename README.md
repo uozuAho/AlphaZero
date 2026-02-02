@@ -17,7 +17,7 @@ Alternatively you can also use the pretrained models in the [Models](https://git
 
 
 # todo
-- play c4 with trained model
+- print c4 vs random stats during training
 
 # how alphazero works
 From chatgpt + code investigation
