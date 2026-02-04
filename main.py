@@ -1,5 +1,6 @@
 import itertools
 import os
+import time
 
 import torch
 import typer
@@ -48,13 +49,16 @@ def eval_ttt():
         "num_mcts_searches": 10,
     })
     rng = RandomAgent()
+    perf = perfect_agent.PerfectAgent()
 
     w, l, d = play_games(az_agent, rng, 100)
     print("as X vs rng, WLD: ", w, l, d)
     l, w, d = play_games(rng, az_agent, 100)
     print("as O vs rng, WLD: ", w, l, d)
-    w, l, d = play_games(az_agent, az_agent, 100)
-    print("as X vs self, WLD: ", w, l, d)
+    w, l, d = play_games(az_agent, perf, 100)
+    print("as X vs perfect, WLD: ", w, l, d)
+    l, w, d = play_games(perf, az_agent, 100)
+    print("as O vs perfect, WLD: ", w, l, d)
 
 def eval_c4():
     game = ConnectFour()
@@ -108,7 +112,6 @@ def train_tictactoe(quick=False):
         'dirichlet_epsilon': 0.125,       # the value of the dirichlet noise
     }
 
-    print(quick)
     game = TicTacToe()
     model = ResNet(game, 4, 64, device)
     optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
@@ -116,15 +119,19 @@ def train_tictactoe(quick=False):
     rng = RandomAgent()
     pf = perfect_agent.PerfectAgent()
 
-    for _ in range(10):
+    for i in itertools.count():
+        start = time.perf_counter()
         learn(train_args, game, model, optimizer)
-        w, l, d = play_games(az_agent, rng, 50)
+        games_played = (i + 1) * train_args['num_iterations'] * train_args['num_selfPlay_iterations']
+        dur = time.perf_counter() - start
+        print(f"{games_played} games trained. {games_played/dur:.2f} games/sec")
+        w, l, d = play_games(az_agent, rng, 20)
         print("as X vs rng, WLD: ", w, l, d)
-        w, l, d = play_games(rng, az_agent, 50)
+        w, l, d = play_games(rng, az_agent, 20)
         print("as O vs rng, WLD: ", l, w, d)
-        w, l, d = play_games(az_agent, pf, 50)
+        w, l, d = play_games(az_agent, pf, 20)
         print("as X vs perfect, WLD: ", w, l, d)
-        w, l, d = play_games(pf, az_agent, 50)
+        w, l, d = play_games(pf, az_agent, 20)
         print("as O vs perfect, WLD: ", l, w, d)
 
 def train_connect_four():

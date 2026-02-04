@@ -3,7 +3,7 @@ init:
 
 # train TTT bot
 traint:
-	uv run main.py train --game TicTacToe --quick
+	uv run main.py train --game TicTacToe
 
 # train connect four bot
 trainc:
