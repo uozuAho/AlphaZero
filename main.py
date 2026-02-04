@@ -1,3 +1,4 @@
+import itertools
 import os
 
 import torch
@@ -9,7 +10,7 @@ import numpy as np
 import perfect_agent
 from games import ConnectFour, TicTacToe
 from models import ResNet
-from utils import KaggleAgent, evaluateKaggle, TttStateAgent, RandomAgent, play_games, C4StateAgent
+from utils import KaggleAgent, evaluateKaggle, TttStateAgent, RandomAgent, play_games, C4StateAgent, FirstLegalAgent
 
 torch.manual_seed(0)
 random.seed(0)
@@ -64,8 +65,15 @@ def eval_c4():
         "num_mcts_searches": 10,
     })
     rng = RandomAgent()
-    w, l, d = play_games(az_agent, rng, 40, game="c4")
+    fl = FirstLegalAgent()
+    w, l, d = play_games(az_agent, rng, 50, game="c4")
     print("az X vs rng, WLD: ", w, l, d)
+    l, w, d = play_games(rng, az_agent, 50, game="c4")
+    print("az O vs rng, WLD: ", w, l, d)
+    w, l, d = play_games(az_agent, fl, 50, game="c4")
+    print("az X vs first legal, WLD: ", w, l, d)
+    l, w, d = play_games(fl, az_agent, 50, game="c4")
+    print("az O vs first legal, WLD: ", w, l, d)
 
 
 def learn(args, game, model, optimizer):
@@ -121,10 +129,10 @@ def train_tictactoe(quick=False):
 
 def train_connect_four():
     args = {
-        'num_iterations': 48,             # number of highest level iterations
-        'num_selfPlay_iterations': 500,   # number of self-play games to play within each iteration
-        'num_parallel_games': 100,        # number of games to play in parallel
-        'num_mcts_searches': 600,         # number of mcts simulations when selecting a move within self-play
+        'num_iterations': 1,             # number of highest level iterations
+        'num_selfPlay_iterations': 100,   # number of self-play games to play within each iteration
+        'num_parallel_games': 20,        # number of games to play in parallel
+        'num_mcts_searches': 60,         # number of mcts simulations when selecting a move within self-play
         'num_epochs': 4,                  # number of epochs for training on self-play data for each iteration
         'batch_size': 128,                # batch size for training
         'temperature': 1.25,                 # temperature for the softmax selection of moves
@@ -137,8 +145,23 @@ def train_connect_four():
     game = ConnectFour()
     model = ResNet(game, 9, 128, device)
     optimizer = Adam(model.parameters(), lr=0.001, weight_decay=0.0001)
+    az_agent = C4StateAgent(model, {
+        'num_mcts_searches': 10,
+    })
+    rng = RandomAgent()
+    fl = FirstLegalAgent()
 
-    learn(args, game, model, optimizer)
+    for i in itertools.count():
+        print(f"trained {i * args['num_selfPlay_iterations']} games")
+        w, l, d = play_games(az_agent, rng, 20, game="c4")
+        print("as X vs rng, WLD: ", w, l, d)
+        l, w, d = play_games(rng, az_agent, 20, game="c4")
+        print("as O vs rng, WLD: ", w, l, d)
+        w, l, d = play_games(az_agent, fl, 20, game="c4")
+        print("as X vs first legal, WLD: ", w, l, d)
+        l, w, d = play_games(fl, az_agent, 20, game="c4")
+        print("as O vs first legal, WLD: ", w, l, d)
+        learn(args, game, model, optimizer)
 
 
 if __name__ == '__main__':

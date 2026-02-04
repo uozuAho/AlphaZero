@@ -61,6 +61,9 @@ class RandomAgent:
     def get_action(self, game: TttGameState):
         return random.choice(list(game.legal_actions()))
 
+class FirstLegalAgent:
+    def get_action(self, game: TttGameState):
+        return list(game.legal_actions())[0]
 
 class TttStateAgent:
     """Kaggle is weird. This agent deals with TttGameStates"""

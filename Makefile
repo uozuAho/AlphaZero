@@ -1,11 +1,11 @@
 init:
 	uv sync
 
-train:
+traint:
 	uv run main.py train --game TicTacToe --quick
 
-train-long:
-	uv run main.py train --game TicTacToe
+trainc:
+	uv run main.py train --game ConnectFour
 
 evalt:
 	uv run main.py eval --game TicTacToe
